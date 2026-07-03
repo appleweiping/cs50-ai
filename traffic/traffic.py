@@ -2,9 +2,17 @@ import cv2
 import numpy as np
 import os
 import sys
+
+# Keep CPU usage modest so parallel builds can share the machine.
+os.environ.setdefault("OMP_NUM_THREADS", "3")
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+
 import tensorflow as tf
 
 from sklearn.model_selection import train_test_split
+
+tf.config.threading.set_intra_op_parallelism_threads(3)
+tf.config.threading.set_inter_op_parallelism_threads(3)
 
 EPOCHS = 10
 IMG_WIDTH = 30
@@ -58,7 +66,23 @@ def load_data(data_dir):
     be a list of integer labels, representing the categories for each of the
     corresponding `images`.
     """
-    raise NotImplementedError
+    images = []
+    labels = []
+
+    for category in range(NUM_CATEGORIES):
+        category_dir = os.path.join(data_dir, str(category))
+        if not os.path.isdir(category_dir):
+            continue
+        for filename in os.listdir(category_dir):
+            path = os.path.join(category_dir, filename)
+            img = cv2.imread(path)
+            if img is None:
+                continue
+            img = cv2.resize(img, (IMG_WIDTH, IMG_HEIGHT))
+            images.append(img)
+            labels.append(category)
+
+    return images, labels
 
 
 def get_model():
@@ -67,7 +91,38 @@ def get_model():
     `input_shape` of the first layer is `(IMG_WIDTH, IMG_HEIGHT, 3)`.
     The output layer should have `NUM_CATEGORIES` units, one for each category.
     """
-    raise NotImplementedError
+    model = tf.keras.models.Sequential([
+
+        tf.keras.Input(shape=(IMG_WIDTH, IMG_HEIGHT, 3)),
+
+        # Normalize raw [0, 255] pixel values into [0, 1] so training is
+        # stable; done inside the model so callers can pass raw images.
+        tf.keras.layers.Rescaling(1.0 / 255),
+
+        # First convolutional block: learn 32 low-level filters.
+        tf.keras.layers.Conv2D(32, (3, 3), activation="relu"),
+        tf.keras.layers.MaxPooling2D(pool_size=(2, 2)),
+
+        # Second convolutional block: learn 64 higher-level filters.
+        tf.keras.layers.Conv2D(64, (3, 3), activation="relu"),
+        tf.keras.layers.MaxPooling2D(pool_size=(2, 2)),
+
+        # Flatten and classify with a dense hidden layer + dropout.
+        tf.keras.layers.Flatten(),
+        tf.keras.layers.Dense(128, activation="relu"),
+        tf.keras.layers.Dropout(0.5),
+
+        # Output layer: one unit per sign category.
+        tf.keras.layers.Dense(NUM_CATEGORIES, activation="softmax"),
+    ])
+
+    model.compile(
+        optimizer="adam",
+        loss="categorical_crossentropy",
+        metrics=["accuracy"],
+    )
+
+    return model
 
 
 if __name__ == "__main__":
