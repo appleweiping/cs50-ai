@@ -139,7 +139,51 @@ def joint_probability(people, one_gene, two_genes, have_trait):
         * everyone in set `have_trait` has the trait, and
         * everyone not in set` have_trait` does not have the trait.
     """
-    raise NotImplementedError
+
+    def gene_count(person):
+        if person in two_genes:
+            return 2
+        if person in one_gene:
+            return 1
+        return 0
+
+    def pass_prob(parent_genes):
+        """Probability a parent with `parent_genes` copies passes the gene on,
+        accounting for the mutation rate."""
+        if parent_genes == 2:
+            return 1 - PROBS["mutation"]
+        if parent_genes == 1:
+            return 0.5  # 50/50 which allele is passed; mutation is symmetric here
+        return PROBS["mutation"]
+
+    joint = 1.0
+    for person in people:
+        genes = gene_count(person)
+        mother = people[person]["mother"]
+        father = people[person]["father"]
+
+        # Gene probability: unconditional if no parents listed, otherwise
+        # derived from each parent's chance of passing the gene.
+        if mother is None and father is None:
+            gene_p = PROBS["gene"][genes]
+        else:
+            from_mother = pass_prob(gene_count(mother))
+            from_father = pass_prob(gene_count(father))
+            if genes == 2:
+                gene_p = from_mother * from_father
+            elif genes == 1:
+                # Exactly one parent passes the gene.
+                gene_p = (from_mother * (1 - from_father) +
+                          (1 - from_mother) * from_father)
+            else:
+                gene_p = (1 - from_mother) * (1 - from_father)
+
+        # Trait probability given the gene count.
+        trait_p = PROBS["trait"][genes][person in have_trait]
+
+        joint *= gene_p * trait_p
+
+    return joint
 
 
 def update(probabilities, one_gene, two_genes, have_trait, p):
@@ -149,7 +193,15 @@ def update(probabilities, one_gene, two_genes, have_trait, p):
     Which value for each distribution is updated depends on whether
     the person is in `have_gene` and `have_trait`, respectively.
     """
-    raise NotImplementedError
+    for person in probabilities:
+        if person in two_genes:
+            genes = 2
+        elif person in one_gene:
+            genes = 1
+        else:
+            genes = 0
+        probabilities[person]["gene"][genes] += p
+        probabilities[person]["trait"][person in have_trait] += p
 
 
 def normalize(probabilities):
@@ -157,7 +209,14 @@ def normalize(probabilities):
     Update `probabilities` such that each probability distribution
     is normalized (i.e., sums to 1, with relative proportions the same).
     """
-    raise NotImplementedError
+    for person in probabilities:
+        for field in ("gene", "trait"):
+            distribution = probabilities[person][field]
+            total = sum(distribution.values())
+            if total == 0:
+                continue
+            for value in distribution:
+                distribution[value] /= total
 
 
 if __name__ == "__main__":

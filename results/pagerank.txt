@@ -1,0 +1,50 @@
+=================== corpus0 ===================
+PageRank Results from Sampling (n = 10000)
+  1.html: 0.2146
+  2.html: 0.4292
+  3.html: 0.2234
+  4.html: 0.1328
+PageRank Results from Iteration
+  1.html: 0.2198
+  2.html: 0.4294
+  3.html: 0.2198
+  4.html: 0.1311
+
+=================== corpus1 ===================
+PageRank Results from Sampling (n = 10000)
+  bfs.html: 0.1174
+  dfs.html: 0.0808
+  games.html: 0.2279
+  minesweeper.html: 0.1190
+  minimax.html: 0.1298
+  search.html: 0.2071
+  tictactoe.html: 0.1180
+PageRank Results from Iteration
+  bfs.html: 0.1152
+  dfs.html: 0.0809
+  games.html: 0.2277
+  minesweeper.html: 0.1180
+  minimax.html: 0.1312
+  search.html: 0.2090
+  tictactoe.html: 0.1180
+
+=================== corpus2 ===================
+PageRank Results from Sampling (n = 10000)
+  ai.html: 0.1916
+  algorithms.html: 0.1061
+  c.html: 0.1189
+  inference.html: 0.1365
+  logic.html: 0.0300
+  programming.html: 0.2274
+  python.html: 0.1211
+  recursion.html: 0.0684
+PageRank Results from Iteration
+  ai.html: 0.1889
+  algorithms.html: 0.1064
+  c.html: 0.1238
+  inference.html: 0.1289
+  logic.html: 0.0264
+  programming.html: 0.2301
+  python.html: 0.1238
+  recursion.html: 0.0717
+

@@ -57,7 +57,20 @@ def transition_model(corpus, page, damping_factor):
     linked to by `page`. With probability `1 - damping_factor`, choose
     a link at random chosen from all pages in the corpus.
     """
-    raise NotImplementedError
+    distribution = {}
+    links = corpus[page]
+
+    # A page with no outgoing links is treated as linking to every page,
+    # so the surfer jumps uniformly at random.
+    if not links:
+        uniform = 1 / len(corpus)
+        return {p: uniform for p in corpus}
+
+    random_jump = (1 - damping_factor) / len(corpus)
+    link_prob = damping_factor / len(links)
+    for p in corpus:
+        distribution[p] = random_jump + (link_prob if p in links else 0)
+    return distribution
 
 
 def sample_pagerank(corpus, damping_factor, n):
@@ -69,7 +82,20 @@ def sample_pagerank(corpus, damping_factor, n):
     their estimated PageRank value (a value between 0 and 1). All
     PageRank values should sum to 1.
     """
-    raise NotImplementedError
+    counts = {page: 0 for page in corpus}
+
+    # First sample: a page chosen uniformly at random.
+    current = random.choice(list(corpus))
+    counts[current] += 1
+
+    # Each subsequent sample follows the transition model of the previous one.
+    for _ in range(n - 1):
+        distribution = transition_model(corpus, current, damping_factor)
+        pages, weights = zip(*distribution.items())
+        current = random.choices(pages, weights=weights, k=1)[0]
+        counts[current] += 1
+
+    return {page: count / n for page, count in counts.items()}
 
 
 def iterate_pagerank(corpus, damping_factor):
@@ -81,7 +107,33 @@ def iterate_pagerank(corpus, damping_factor):
     their estimated PageRank value (a value between 0 and 1). All
     PageRank values should sum to 1.
     """
-    raise NotImplementedError
+    n = len(corpus)
+    ranks = {page: 1 / n for page in corpus}
+
+    # A dangling page (no links) contributes as if it linked to all pages.
+    def links_to(target):
+        for page, links in corpus.items():
+            if target in links or not links:
+                yield page
+
+    while True:
+        new_ranks = {}
+        for page in corpus:
+            total = (1 - damping_factor) / n
+            for source in links_to(page):
+                out = len(corpus[source]) or n
+                total += damping_factor * ranks[source] / out
+            new_ranks[page] = total
+
+        # Converged when no rank moves by more than 0.001.
+        if all(abs(new_ranks[p] - ranks[p]) < 0.001 for p in corpus):
+            ranks = new_ranks
+            break
+        ranks = new_ranks
+
+    # Normalise to guard against tiny floating-point drift.
+    total = sum(ranks.values())
+    return {page: rank / total for page, rank in ranks.items()}
 
 
 if __name__ == "__main__":
