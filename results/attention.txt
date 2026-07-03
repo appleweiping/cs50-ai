@@ -1,0 +1,22 @@
+=== attention: BERT (bert-base-uncased) masked-word prediction ===
+Reimplemented on PyTorch (transformers 5.x removed TF classes); same model.
+12 layers x 12 heads = 144 attention diagrams produced per run.
+
+### Prediction examples (top-3 fills for [MASK]) ###
+
+> The lawyer read the important [MASK] to his client.
+The lawyer read the important papers to his client.
+The lawyer read the important letter to his client.
+
+> We sailed the boat across the calm blue [MASK].
+We sailed the boat across the calm blue ocean.
+We sailed the boat across the calm blue waters.
+
+> Then I picked up a [MASK] from the table.
+Then I picked up a bottle from the table.
+Then I picked up a plate from the table.
+
+### Interpretable attention heads (see analysis.md) ###
+Layer 4 Head 10 : determiner -> the noun it introduces
+Layer 7 Head 6  : preposition -> its object
+Diagrams saved in results/attention/

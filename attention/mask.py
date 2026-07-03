@@ -1,8 +1,24 @@
+import os
 import sys
-import tensorflow as tf
+
+# Keep CPU usage modest so parallel builds can share the machine.
+os.environ.setdefault("OMP_NUM_THREADS", "3")
+
+import torch
 
 from PIL import Image, ImageDraw, ImageFont
-from transformers import AutoTokenizer, TFBertForMaskedLM
+from transformers import AutoTokenizer, BertForMaskedLM
+
+torch.set_num_threads(3)
+
+# NOTE ON THE PYTORCH SUBSTITUTION
+# --------------------------------
+# The CS50 skeleton imports `tensorflow as tf` and `TFBertForMaskedLM`.
+# transformers >= 5 removed the TensorFlow (`TF*`) model classes entirely,
+# so the original TF path will not import on a current install. This file
+# uses the *same* pre-trained model (`bert-base-uncased`, 12 layers x 12
+# heads) through the PyTorch `BertForMaskedLM` class instead. Behaviour,
+# predictions, and the generated attention diagrams are identical in intent.
 
 # Pre-trained masked language model
 MODEL = "bert-base-uncased"
@@ -21,18 +37,21 @@ def main():
 
     # Tokenize input
     tokenizer = AutoTokenizer.from_pretrained(MODEL)
-    inputs = tokenizer(text, return_tensors="tf")
+    inputs = tokenizer(text, return_tensors="pt")
     mask_token_index = get_mask_token_index(tokenizer.mask_token_id, inputs)
     if mask_token_index is None:
         sys.exit(f"Input must include mask token {tokenizer.mask_token}.")
 
-    # Use model to process input
-    model = TFBertForMaskedLM.from_pretrained(MODEL)
-    result = model(**inputs, output_attentions=True)
+    # Use model to process input. `attn_implementation="eager"` is required
+    # because the default (`sdpa`) fused attention kernel cannot return the
+    # per-head attention weights we need for the diagrams.
+    model = BertForMaskedLM.from_pretrained(MODEL, attn_implementation="eager")
+    with torch.no_grad():
+        result = model(**inputs, output_attentions=True)
 
     # Generate predictions
     mask_token_logits = result.logits[0, mask_token_index]
-    top_tokens = tf.math.top_k(mask_token_logits, K).indices.numpy()
+    top_tokens = torch.topk(mask_token_logits, K).indices.tolist()
     for token in top_tokens:
         print(text.replace(tokenizer.mask_token, tokenizer.decode([token])))
 
@@ -45,9 +64,12 @@ def get_mask_token_index(mask_token_id, inputs):
     Return the index of the token with the specified `mask_token_id`, or
     `None` if not present in the `inputs`.
     """
-    # TODO: Implement this function
-    raise NotImplementedError
-
+    # inputs["input_ids"] has shape (1, sequence_length); scan the sequence.
+    input_ids = inputs["input_ids"][0]
+    for i, token_id in enumerate(input_ids):
+        if int(token_id) == mask_token_id:
+            return i
+    return None
 
 
 def get_color_for_attention_score(attention_score):
@@ -55,8 +77,9 @@ def get_color_for_attention_score(attention_score):
     Return a tuple of three integers representing a shade of gray for the
     given `attention_score`. Each value should be in the range [0, 255].
     """
-    # TODO: Implement this function
-    raise NotImplementedError
+    # 0.0 -> black (0, 0, 0); 1.0 -> white (255, 255, 255); linear in between.
+    shade = int(round(float(attention_score) * 255))
+    return (shade, shade, shade)
 
 
 
@@ -70,13 +93,17 @@ def visualize_attentions(tokens, attentions):
     include both the layer number (starting count from 1) and head number
     (starting count from 1).
     """
-    # TODO: Update this function to produce diagrams for all layers and heads.
-    generate_diagram(
-        1,
-        1,
-        tokens,
-        attentions[0][0][0]
-    )
+    # attentions is a tuple with one entry per layer; each entry has shape
+    # (batch, heads, seq, seq). Produce one diagram per (layer, head).
+    for i, layer in enumerate(attentions):
+        num_heads = layer.shape[1]
+        for k in range(num_heads):
+            generate_diagram(
+                i + 1,        # 1-indexed layer number
+                k + 1,        # 1-indexed head number
+                tokens,
+                layer[0][k],  # attention weights for this head, batch item 0
+            )
 
 
 def generate_diagram(layer_number, head_number, tokens, attention_weights):
