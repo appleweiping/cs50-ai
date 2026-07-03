@@ -1,0 +1,19 @@
+# Aggregate dependencies across all CS50 AI projects.
+# Individual projects also ship a per-directory requirements.txt.
+
+# shopping / traffic (classical ML + CNN)
+scikit-learn
+tensorflow
+
+# traffic (image loading + plotting)
+opencv-python
+matplotlib
+numpy
+
+# parser (context-free grammar parsing)
+nltk
+
+# attention (BERT masked LM + attention diagrams)
+torch
+transformers
+pillow
