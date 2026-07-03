@@ -1,0 +1,11 @@
+=== nim: Q-learning self-play, evaluated vs random baseline ===
+Command: python evaluate.py 10000 2000
+
+Training Q-learning agent with 10000 self-play games...
+Done training
+Learned Q-values for 2375 (state, action) pairs.
+
+Evaluation over 2000 games vs. a random opponent:
+  Trained Q-learning agent win rate: 100.0%
+  Random-vs-random baseline win rate: 49.5%
+  Improvement over baseline: +50.5 percentage points

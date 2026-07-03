@@ -1,0 +1,7 @@
+=== shopping: k-NN (k=1) classifier on Online Shoppers Purchasing Intention dataset ===
+Command: python shopping.py shopping.csv
+
+Correct: 4092
+Incorrect: 840
+True Positive Rate: 39.34%
+True Negative Rate: 90.85%

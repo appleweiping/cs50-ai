@@ -59,7 +59,41 @@ def load_data(filename):
     labels should be the corresponding list of labels, where each label
     is 1 if Revenue is true, and 0 otherwise.
     """
-    raise NotImplementedError
+    months = {
+        "Jan": 0, "Feb": 1, "Mar": 2, "Apr": 3, "May": 4, "June": 5,
+        "Jul": 6, "Aug": 7, "Sep": 8, "Oct": 9, "Nov": 10, "Dec": 11,
+    }
+
+    # Columns that should be parsed as integers (0-indexed within the row).
+    int_cols = {0, 2, 4, 11, 12, 13, 14}
+    # Columns that should be parsed as floats.
+    float_cols = {1, 3, 5, 6, 7, 8, 9}
+
+    evidence = []
+    labels = []
+
+    with open(filename) as f:
+        reader = csv.reader(f)
+        next(reader)  # skip the header row
+
+        for row in reader:
+            features = row[:-1]
+            cell = []
+            for i, value in enumerate(features):
+                if i in int_cols:
+                    cell.append(int(value))
+                elif i in float_cols:
+                    cell.append(float(value))
+                elif i == 10:  # Month
+                    cell.append(months[value])
+                elif i == 15:  # VisitorType
+                    cell.append(1 if value == "Returning_Visitor" else 0)
+                elif i == 16:  # Weekend
+                    cell.append(1 if value == "TRUE" else 0)
+            evidence.append(cell)
+            labels.append(1 if row[-1] == "TRUE" else 0)
+
+    return evidence, labels
 
 
 def train_model(evidence, labels):
@@ -67,7 +101,9 @@ def train_model(evidence, labels):
     Given a list of evidence lists and a list of labels, return a
     fitted k-nearest neighbor model (k=1) trained on the data.
     """
-    raise NotImplementedError
+    model = KNeighborsClassifier(n_neighbors=1)
+    model.fit(evidence, labels)
+    return model
 
 
 def evaluate(labels, predictions):
@@ -85,7 +121,25 @@ def evaluate(labels, predictions):
     representing the "true negative rate": the proportion of
     actual negative labels that were accurately identified.
     """
-    raise NotImplementedError
+    true_positive = 0
+    actual_positive = 0
+    true_negative = 0
+    actual_negative = 0
+
+    for actual, predicted in zip(labels, predictions):
+        if actual == 1:
+            actual_positive += 1
+            if predicted == 1:
+                true_positive += 1
+        else:
+            actual_negative += 1
+            if predicted == 0:
+                true_negative += 1
+
+    sensitivity = true_positive / actual_positive if actual_positive else 0
+    specificity = true_negative / actual_negative if actual_negative else 0
+
+    return sensitivity, specificity
 
 
 if __name__ == "__main__":
