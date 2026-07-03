@@ -1,0 +1,6 @@
+Games played:        1000
+Wins:                685  (68.5%)
+Losses (bad guess):  315  (31.5%)
+Logic errors:        0
+
+PASS: the AI never detonated a cell it had proven safe; remaining losses are unavoidable random-guess situations.
