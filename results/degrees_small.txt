@@ -1,0 +1,20 @@
+### Tom Cruise -> Kevin Bacon (small dataset)
+Loading data...
+Data loaded.
+Name: Name: 1 degrees of separation.
+1: Tom Cruise and Kevin Bacon starred in A Few Good Men
+
+### Tom Hanks -> Chris Sarandon (small dataset)
+Loading data...
+Data loaded.
+Name: Name: 2 degrees of separation.
+1: Tom Hanks and Robin Wright starred in Forrest Gump
+2: Robin Wright and Chris Sarandon starred in The Princess Bride
+
+### Jack Nicholson -> Robin Wright (small dataset)
+Loading data...
+Data loaded.
+Name: Name: 3 degrees of separation.
+1: Jack Nicholson and Kevin Bacon starred in A Few Good Men
+2: Kevin Bacon and Tom Hanks starred in Apollo 13
+3: Tom Hanks and Robin Wright starred in Forrest Gump

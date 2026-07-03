@@ -1,0 +1,7 @@
+### Emma Watson -> Jennifer Lawrence (LARGE dataset, ~1M actors)
+Loading data...
+Data loaded.
+Name: Name: 3 degrees of separation.
+1: Emma Watson and Jennifer Connelly starred in Noah
+2: Jennifer Connelly and Ed Harris starred in Virginia
+3: Ed Harris and Jennifer Lawrence starred in Mother!

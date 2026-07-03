@@ -1,0 +1,11 @@
+== Optimal vs optimal ==
+Winner: None (None == draw)
+Move sequence: [(0, 1), (2, 1), (1, 2), (0, 0), (1, 1), (1, 0), (2, 0), (0, 2), (2, 2)]
+
+== AI never loses (AI plays X) ==
+Possible outcomes vs all opponent strategies: {None, 'X'}
+
+== AI never loses (AI plays O) ==
+Possible outcomes vs all opponent strategies: {None, 'O'}
+
+ALL CHECKS PASSED: minimax never loses, optimal play draws.
