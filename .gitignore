@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv*/
+venv/
+env/
+
+# CS50 AI — large / downloaded datasets (fetch at runtime, do not redistribute)
+degrees/large/
+traffic/gtsrb/
+traffic/gtsrb-small/
+*.zip
+
+# Trained / saved models
+*.h5
+*.keras
+*.pt
+*.pth
+model/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Generated attention diagrams are kept selectively under results/ (not ignored there)
+Attention_Layer*_Head*.png
